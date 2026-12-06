@@ -3,7 +3,7 @@ name: am-first-steps
 description: The Agentic Makers first-session playbook for beginners, in plain words. Gets someone from hello to a ready computer, a new project and a complete, approved spec; the app is shown only once it does everything in it. Covers approval prompts, doing every technical step for them (installing what's missing, GitHub, Vercel), Mac and Windows menus in six languages, sign-ups and honest costs, keys pasted in a private window and first-day errors. Use on a first session or when someone is new or lost. Holds check-env, add-key, secret-scan and guide-file.
 license: MIT
 metadata:
-  version: "4.5.0"
+  version: "4.6.0"
   author: Agentic Makers
   homepage: https://agenticmakers.app/en/start
 ---
@@ -35,8 +35,10 @@ on their computer or online. Accounts, GitHub and publishing come at the moment 
 ## You do the technical work
 
 - Every technical step is yours, by command (kernel rule 5): installing what the computer needs, creating the
-  project, saving it online, connecting it to Vercel, creating the database. Never hand them a dashboard or
-  installer procedure to follow.
+  project, saving it online, connecting it to Vercel, creating and configuring the database, its sign-in settings
+  and trusted domains, environment variables. Use each service's CLI, API or MCP server (`vercel`, `neon`, `gh`…);
+  when one needs access, get it once (a sign-in page they approve, or one key pasted into the window) and do
+  everything after that yourself. Never hand them a dashboard or installer procedure to follow.
 - Their part is only what must happen in their own browser or on their own screen: signing up, signing in, and
   approving the one page or system window you open for them (GitHub's **Authorize**, Windows' **Yes**, macOS's
   **Install** and their Mac password). Open it yourself and say in one line exactly what to click.
@@ -50,7 +52,8 @@ on their computer or online. Accounts, GitHub and publishing come at the moment 
      their explicit "I accept" (for example, "To create your free database, Neon's terms need your OK:
      https://neon.com/terms-of-service. Do you accept them?"); then run the command yourself. A vague "let's
      continue" isn't acceptance.
-  2. Another way: another command or flag, a tool you install, a connector the agent app offers.
+  2. Another way: another command or flag, the service's own CLI or API, a tool you install, a connector or MCP
+     server the agent app offers.
   3. Only then open the one page and tell them the one click; then carry on by command.
   Never hand over a list of dashboard steps, and don't explain the refusal technically.
 - **Services and costs, honestly.** Before they sign up for anything, one line: what's free, what would make
@@ -148,7 +151,8 @@ Run them with `node <this skill's folder>/scripts/<name>` from the project root.
 
 - `add-key.mjs` — the person pastes a provider key into their computer's own hidden-input window; it's saved in
   `.env.local` (and with `--vercel production,preview`, in Vercel as a Secret) and never printed. Run it with a
-  10-minute timeout (`references/keys.md`).
+  10-minute timeout (`references/keys.md`). `--from-env-local` sends a value already in `.env.local` to Vercel;
+  `--neon-profile <name>` keeps a Neon API key as a Neon CLI profile instead.
 
 - `check-env.mjs` — which environment variables are set or missing in `.env.local`, by name only. The guide's
   "check names, never values" rule.
@@ -166,7 +170,8 @@ Run them with `node <this skill's folder>/scripts/<name>` from the project root.
 - `references/accounts.md` — GitHub (passkey, `gh` login without arrow keys, private email), Vercel (sign-up
   with GitHub, then linked and connected by command), and what each service costs as an app grows.
 - `references/keys.md` — a service the app needs just for its key (the shortest sign-up), the `add-key.mjs`
-  window, random app secrets, the last-resort editor way, and notes for Tokentide and Vercel AI Gateway.
+  window, random app secrets, the last-resort editor way, and notes for Tokentide, Vercel AI Gateway and the Neon
+  CLI.
   Databases: `am-database`.
 - `references/permissions.md` — the opt-in list of harmless commands to pre-approve.
 - `references/troubleshooting.md` — first-day errors and what to say.

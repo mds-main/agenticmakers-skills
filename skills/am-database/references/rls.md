@@ -11,8 +11,9 @@ order by rls_enabled, c.relname;
 
 And existing policies: `select schemaname, tablename, policyname, roles, cmd, qual, with_check from pg_policies;`
 
-The person runs these in the Supabase dashboard's SQL editor (development project first), or you run them
-against the development database. Never run write statements against production yourself.
+You run these yourself against the development database (the Supabase CLI or MCP server, or the development
+connection string); production gets policies through migrations at deployment. Never run write statements against
+production by hand, and never hand SQL to the person for a dashboard.
 
 ## Owner-only template
 

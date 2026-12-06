@@ -84,6 +84,11 @@ Plain: (you ask for exactly what's missing) "To create your free database, Neon'
 https://neon.com/terms-of-service. Do you accept them?" Then, after their "I accept", you create both databases
 by command.
 
+Too technical, and a console step handed over: "To make Google sign-in work on the live address, open the Neon
+console → Auth → Domains → Add domain, paste https://watch-picks.vercel.app (with https://, no trailing slash)."
+Plain: (you add it with the Neon CLI; the first time, they paste one Neon key into the private window) "Sign-in
+now works on your live address too."
+
 Too vague about money: "We'll create the database from Vercel. It's free."
 Plain: "It's free to start, and for personal use the free plan is usually enough. If one day many people use it every day, it could cost
 around 15 USD a month; I'll tell you well before that happens, and nothing is charged without your OK."

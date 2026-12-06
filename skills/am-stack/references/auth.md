@@ -26,10 +26,10 @@ Either way, build "each account has its own data" from day one, so inviting peop
    Connect): an AWS region near their users (Neon Auth runs only on AWS, and not with IP Allow or Private
    Networking). Each adds its own `NEON_AUTH_BASE_URL`: the live database's in Production, the test database's in
    Development and Preview, so test accounts never mix with real ones. A database that already exists without
-   Auth: open its console for them (`npx vercel integration open neon <database name>`) and say "Click your main
-   branch → **Auth** → **Enable Auth**, then copy the Auth URL here" (it isn't secret); you add it:
-   `npx vercel env add NEON_AUTH_BASE_URL <environment> --value <url> --yes` (`--value` is fine only because it
-   isn't secret).
+   Auth: you turn it on, `npx neon@latest neon-auth enable --project-id <id> --profile agentic-makers` (access to
+   the Neon CLI: `am-database/references/neon.md`), read its Auth URL from `npx neon@latest neon-auth status
+   --project-id <id> --profile agentic-makers` and add it: `npx vercel env add NEON_AUTH_BASE_URL <environment>
+   --value <url> --yes` (`--value` is fine only because it isn't secret).
 2. **Local development** uses the test database's sign-ins: `npx vercel env pull .env.local`, then `check-env.mjs`
    for `NEON_AUTH_BASE_URL`. If it's missing, get the test database's Auth URL the same way and append the line to
    `.env.local` yourself, without opening the file.
@@ -44,13 +44,11 @@ Either way, build "each account has its own data" from day one, so inviting peop
    `betterAuth()`, add a database adapter or run Better Auth migrations: Neon hosts the auth server.
 5. **Every Server Action and Route Handler** checks `auth.getSession()` (no user: 401), then the allow-list, then
    ownership, before touching data (kernel 4.1), whatever the proxy already did. Use `security-and-hardening`.
-6. **Trusted domains**: `localhost` works out of the box. Before trying sign-in on the live address, add it to the
-   live database's Auth: with the Neon CLI already connected through an API key, `neon neon-auth domain add
-   https://<project>.vercel.app` yourself; otherwise open its console for them (`npx vercel integration open neon
-   <project>-db`) and say "**Auth** →
-   **Domains** → paste `https://<project>.vercel.app` → **Add**" (and any custom domain), with `https://` and no
-   trailing slash. Never `https://*.vercel.app`. Preview links say "invalid domain" unless added:
-   expected; test sign-in locally and on the live address.
+6. **Trusted domains**: `localhost` works out of the box. Before trying sign-in on the live address, you add it
+   to the live database's Auth: `npx neon@latest neon-auth domain add https://<project>.vercel.app --project-id
+   <live id> --profile agentic-makers` (and any custom domain), with `https://` and no trailing slash; check with
+   `npx neon@latest neon-auth domain list` (same flags). Never `https://*.vercel.app`, and never a console step for the person.
+   Preview links say "invalid domain" unless added: expected; test sign-in locally and on the live address.
 
 ## Google sign-in: Neon's shared one (the default, also with real users)
 
@@ -80,7 +78,8 @@ person clicks; make it easy: open each page for them yourself, one at a time, wi
    credentials. The secret is pasted only there, never in chat.
 5. https://console.cloud.google.com/auth/audience → **Publish app**, so every Google account can sign in (in
    "Testing", only listed test users can). Basic sign-in (name and email) normally needs no Google review.
-6. You try it on the live address; then they switch off **Allow Localhost** in the live database's Auth settings.
+6. You try it on the live address, then switch off localhost sign-ins on the live database yourself:
+   `npx neon@latest neon-auth domain allow-localhost disable --project-id <live id> --profile agentic-makers`.
 
 Even then, the test database keeps the shared sign-in. If the app uses email sign-in in production, Neon also needs a
 custom email sender (its shared one is for development).

@@ -53,6 +53,7 @@ Heavy agent frameworks stuff tens of thousands of tokens into `CLAUDE.md` / `AGE
 Agentic Makers takes the opposite architecture:
 
 - **Tiny always-loaded kernel (`<=14.5 KB` in every language; ~12.5 KB in English):** Only the safety baseline, secret hygiene rules, deployment discipline, and skill router stay in your global instructions file.
+- **Autonomous for technical work:** The agent does setup and fixes itself through each service's CLI, API or MCP server (Vercel, Neon, GitHub), getting access once; people only sign up, sign in and approve.
 - **On-demand specialist playbooks:** Deep procedures (`references/` + zero-network `scripts/`) load only when a task actually needs them—zero wasted tokens on unrelated turns.
 - **No forced worktrees or ceremony:** Ship small, verified steps straight on `main` (or use branches whenever you choose), with mandatory automated checks (`lint`, `typecheck`, `test`, `build`, secret scan) before every push.
 - **Audit your existing rules:** Paste your current `CLAUDE.md` or `AGENTS.md` into the free **[Rules Checker](https://agenticmakers.app/en/tools/rules-checker)** to catch missing safety rails and context bloat.
@@ -69,25 +70,25 @@ Agentic Makers takes the opposite architecture:
 | **`am-first-steps`** | **Zero-Friction Setup & Safe Secret Entry** | End-to-end computer setup (Node.js, GitHub CLI, Vercel CLI) and local helper scripts (`check-env.mjs`, `secret-scan.mjs`, `add-key.mjs`, `guide-file.mjs`) that never print secret values or use the network. |
 | **`am-build`** | **Spec-Driven Delivery & Deploy Watching** | Runs spec → plan → thin-slice build → live deploy watch (`watch-deploy.mjs`, `after-deploy.mjs`), automated Dependabot security updates, and root-cause debugging. |
 | **`am-database`** | **Database Architecture & Security** | Neon by default (or Supabase when requested), separate dev/preview/production environments, Supabase RLS hardening, backup restores, and safe expand-migrate-contract changes. |
-| **`am-stack`** | **Production Stack & AI Reliability** | Environment separation, server-only AI calls with fallback & token caps, error boundaries & safe logging, PWA setup, and on-demand third-party skill catalog. |
+| **`am-stack`** | **Production Stack & AI Reliability** | Environment separation, server-only AI calls on best-value models from Tokentide's daily Pareto frontier (`pick-models.mjs`) with fallback & token caps, error boundaries & safe logging, PWA setup, and on-demand third-party skill catalog. |
 | **`am-design`** | **Anti-Generic Visual Design (`DESIGN.md`)** | Establishes a deliberate visual direction and design tokens (`DESIGN.md`) before building screens so apps avoid generic AI-slop defaults. |
 | **`am-ux`** | **Mobile-First UX & Accessibility** | One clear primary task per screen, thumb-reach phone layouts, keyboard & autofill-friendly forms, unified empty/loading/error/offline states, and real-device checks. |
 | **`am-launch-check`** | **Pre-Launch Production Readiness** | Final verification before real users: access control, secret scan, CI checks, error monitoring, backups, privacy disclosures, spending caps, and surge readiness. |
 
 ---
 
-## Global Kernel Guide (`v4.5`, 6 Languages)
+## Global Kernel Guide (`v4.6`, 6 Languages)
 
-The `guide/` directory contains the exact `v4.5` global kernel in 6 languages:
+The `guide/` directory contains the exact `v4.6` global kernel in 6 languages:
 
 | Language | File |
 | --- | --- |
-| English | [`guide/en/v4.5.md`](guide/en/v4.5.md) |
-| Español | [`guide/es/v4.5.md`](guide/es/v4.5.md) |
-| Deutsch | [`guide/de/v4.5.md`](guide/de/v4.5.md) |
-| Français | [`guide/fr/v4.5.md`](guide/fr/v4.5.md) |
-| 日本語 | [`guide/ja/v4.5.md`](guide/ja/v4.5.md) |
-| 中文 | [`guide/zh/v4.5.md`](guide/zh/v4.5.md) |
+| English | [`guide/en/v4.6.md`](guide/en/v4.6.md) |
+| Español | [`guide/es/v4.6.md`](guide/es/v4.6.md) |
+| Deutsch | [`guide/de/v4.6.md`](guide/de/v4.6.md) |
+| Français | [`guide/fr/v4.6.md`](guide/fr/v4.6.md) |
+| 日本語 | [`guide/ja/v4.6.md`](guide/ja/v4.6.md) |
+| 中文 | [`guide/zh/v4.6.md`](guide/zh/v4.6.md) |
 
 ---
 

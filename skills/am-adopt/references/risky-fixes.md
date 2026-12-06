@@ -32,9 +32,9 @@ A fix that changes what someone experiences (even an attacker) is a class C chan
   rate-limit webhooks from known providers by IP.
 
 **Leaked or exposed keys**
-- API keys of providers (Stripe, OpenAI, Tokentide, Resend…): the person creates a new key in the provider's
-  dashboard, enters it on the host and in `.env.local` (kernel section 3), you redeploy and verify, **then** the
-  person revokes the old key. Explain urgency: leaked keys can be used by anyone, now.
+- API keys of providers (Stripe, OpenAI, Tokentide, Resend…): the person creates a new key on the provider's site
+  (only they can) and pastes it into the `add-key.mjs` window, which saves it in `.env.local` and on the host
+  (kernel section 3); you redeploy and verify, **then** the person revokes the old key. Explain urgency: leaked keys can be used by anyone, now.
 - Session/auth secrets (`BETTER_AUTH_SECRET`, `NEXTAUTH_SECRET`, JWT secrets): rotating them signs everyone out.
   Tell the person before; pick a quiet time.
 - Encryption keys (data encrypted at rest with an app key): **never rotate without a re-encryption plan**, or
@@ -54,6 +54,6 @@ A fix that changes what someone experiences (even an attacker) is a class C chan
    - Migrate: backfill in small batches, verify counts.
    - Contract: only after everything reads the new shape and the person agrees, remove the old one.
 3. Never run migrations from your machine against production. Migrations run through the app's existing
-   deployment process, or the person runs them in the provider's dashboard with you guiding.
+   deployment process; if it has none, you add that step (`am-database`) instead of handing SQL to the person.
 4. Never `DROP`, `TRUNCATE`, `DELETE` without a `WHERE`, or `db push --accept-data-loss`/`migrate reset`
    against anything but a disposable database.

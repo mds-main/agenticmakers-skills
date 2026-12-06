@@ -3,7 +3,7 @@ name: am-adopt
 description: Adopts an existing app (any stack or builder such as Lovable, Bolt, v0 or Replit) into the Agentic Makers method without changing behaviour. Six steps, safety net, health check, spec of today, plan, improve step by step, compliant, with a read-only start, a non-regressing baseline, one small reversible change per commit and approval for behaviour-changing fixes. Use whenever a folder already holds an app or to audit, fix, secure or optimize an existing project.
 license: MIT
 metadata:
-  version: "4.5.0"
+  version: "4.6.0"
   author: Agentic Makers
   homepage: https://agenticmakers.app/en/existing-app
 ---

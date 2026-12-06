@@ -18,14 +18,15 @@ Ask these one at a time, suggesting the likely answer from what you can see. Rec
 3. **What deploys it?** A push to `main`/`master`? Any push (some hosts build every branch)? A builder that
    syncs both ways with GitHub (Lovable does — commits you push appear in Lovable and vice versa)? A manual
    upload? Do not push anything until this is answered.
-4. **Is the code here the code that is live?** Compare the deployed commit (host dashboard, or the person tells
-   you) with `git log -1`. If they differ, ask which is the truth before changing anything; never deploy older
+4. **Is the code here the code that is live?** Compare the deployed commit (the host's CLI or API, e.g.
+   `npx vercel inspect <production url>`; or the person tells you) with `git log -1`. If they differ, ask which is the truth before changing anything; never deploy older
    code over newer.
 5. **Who else works on it?** A freelancer, a co-founder, a builder's AI? Changes on their side mean
    `git pull` before every session and never rewriting shared branches.
 6. **What environments exist?** Names only: which variables are set locally (`.env*` names via the inventory
-   script, never values), on the host (`npx vercel env ls`, Netlify/Render dashboards — the person reads names
-   aloud or shows a screenshot without values), and which database each points to. Assume production until the
+   script, never values), on the host (`npx vercel env ls`; other hosts through their CLI or API, names only;
+   only if nothing reaches them, the person reads names aloud or shows a screenshot without values), and which
+   database each points to. Assume production until the
    person confirms otherwise.
 
 ## No Git, or uncommitted work

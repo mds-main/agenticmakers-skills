@@ -51,26 +51,29 @@ Values you generate yourself (like `BETTER_AUTH_SECRET`, `NEON_AUTH_COOKIE_SECRE
 `openssl rand -base64 32 | npx vercel env add BETTER_AUTH_SECRET production --sensitive` (and again for `preview`,
 with a different value), and a fresh value written straight into `.env.local`. Never echo them.
 
-## Last resort: the editor and the Vercel website
+## Last resort: the editor
 
 Only when the window can't open (exit 3):
 
 1. You create `.env.local` with the names and empty values (`NAME=`), open it in their editor (`os-paths.md` →
    "Opening a file"); they paste each value after the `=` (no spaces, no quotes), save (Cmd/Ctrl + S) and say
    "done". You run `check-env.mjs`.
-2. Vercel: you open `https://vercel.com/<team>/<project>/settings/environment-variables` for them; they paste the
-   name you give them and the value, choose **Secret**, tick **Production** and **Preview**, **Save**. You redeploy.
+2. Vercel is yours: `node <am-first-steps folder>/scripts/add-key.mjs NAME --from-env-local --vercel production,preview`
+   sends the saved value on as a **Secret** without showing it (no window, no website). You redeploy.
 
 ## Provider notes
 
 **Tokentide (main AI, only when the app needs AI)**: sign-up https://tokentide.app/sign-up (confirm the email; a
 passkey is recommended). Key page https://tokentide.app/app/keys: it starts with `tt_live_` and is shown once
-(`--starts-with tt_live_`). Privacy mode `private` (open-weight models) unless the app needs Claude, GPT or Gemini
-(`all`). Prepaid credit from 10 USD that never expires (https://tokentide.app/app/billing), with a daily cap and
+(`--starts-with tt_live_`). Privacy mode `private` when prompts carry personal or confidential data; otherwise `all`,
+so the model picks (`am-stack/references/ai-calls.md`) can include Claude, GPT or Gemini. Prepaid credit from 10 USD that never expires (https://tokentide.app/app/billing), with a daily cap and
 alerts: no surprise bill. A second, low-cap key for development. The `tokentide-api` skill has the integration rules.
 
-**Vercel AI Gateway (backup AI)**: pay as you go. Vercel dashboard → **AI Gateway** → add credit or provider keys
-("Bring Your Own Key") → **API Keys**: one for the site, one for development.
+**Vercel AI Gateway (backup AI)**: no key and nothing to set up: deployed code signs in with the project's own
+OIDC token. Free monthly credits cover some models; for others the person buys credits (money: their decision).
+
+**Neon CLI (database settings Vercel's CLI can't reach: Auth domains, sign-in providers, branches)**: one API key,
+pasted once into the window and kept as a Neon CLI profile (`am-database/references/neon.md` → "The Neon CLI").
 
 **Databases**: `am-database` (connected by command; the keys arrive through Vercel, never through the person).
 

@@ -3,7 +3,7 @@ name: am-database
 description: Chooses, connects and secures the database for an Agentic Makers app. Neon by default (with surge-ready cost-efficient defaults), Supabase when already used or requested, both via Vercel with dev data kept apart from production, row-level security on Supabase, known backup restores and safe expand-migrate-contract changes. Use when a plan needs stored data, someone mentions Neon, Supabase, Postgres, tables, migrations or backups, or to check an existing database.
 license: MIT
 metadata:
-  version: "4.4.1"
+  version: "4.6.0"
   author: Agentic Makers
   homepage: https://agenticmakers.app/en/learn/neon-or-supabase
 ---

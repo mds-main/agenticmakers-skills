@@ -1,16 +1,24 @@
 #!/usr/bin/env node
 // Agentic Makers key window: the person pastes a provider key into their computer's own hidden-input window; the key
 // is saved in .env.local (and, if asked, in Vercel as a Secret) without ever passing through the agent or the chat.
-// Never prints the value. No dependencies, no network of its own (Vercel gets the value through its own CLI, on stdin).
+// Never prints the value. No dependencies, no network of its own (Vercel and Neon get the value through their own
+// CLIs, on stdin).
 //
 //   node add-key.mjs NAME                                  window → .env.local (and NAME= in .env.example)
 //   node add-key.mjs NAME --vercel production,preview      also saved in Vercel as a Secret
 //   node add-key.mjs NAME --prompt "Paste your OMDb key"   the window's text, in the person's language
 //   node add-key.mjs NAME --starts-with tt_live_           refuse a paste that doesn't look like this key
+//   node add-key.mjs NAME --from-env-local --vercel production,preview
+//                                                          no window: the value they already put in .env.local
+//                                                          goes to Vercel (after the editor way)
+//   node add-key.mjs NEON_API_KEY --neon-profile agentic-makers --starts-with napi_
+//                                                          a Neon API key for the Neon CLI only: stored as that
+//                                                          Neon CLI profile, never in the project or in Vercel
 //
 // The window waits up to 9 minutes: run it with a 10-minute timeout. Exit codes: 0 saved; 1 cancelled or empty;
-// 2 refused before asking (bad name, .env.local not git-ignored, bad environment); 3 no window available here
-// (use the editor way in references/keys.md); 4 the paste doesn't look like a key; 5 saved locally, Vercel failed.
+// 2 refused before asking (bad name, .env.local not git-ignored, bad environment or options); 3 no window available
+// here (use the editor way in references/keys.md); 4 the paste doesn't look like a key; 5 saved locally, Vercel
+// failed (or, with --neon-profile, the Neon CLI didn't take it and nothing was saved).
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -26,6 +34,9 @@ const prompt = opt("--prompt") ?? `Paste the value for ${name} and click OK.`;
 const title = opt("--title") ?? "Agentic Makers: private key";
 const startsWith = opt("--starts-with");
 const vercelEnvs = (opt("--vercel") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+const fromEnvLocal = argv.includes("--from-env-local");
+const neonProfile = opt("--neon-profile");
+const envFile = path.join(root, ".env.local");
 const WAIT_SECONDS = 540;
 
 function stop(code, message) {
@@ -40,6 +51,11 @@ if (/^(NEXT_PUBLIC_|VITE_|PUBLIC_|EXPO_PUBLIC_|REACT_APP_|NUXT_PUBLIC_|GATSBY_)/
 }
 const badEnv = vercelEnvs.find((e) => e !== "production" && e !== "preview");
 if (badEnv) stop(2, `--vercel takes production and/or preview (development uses .env.local), not "${badEnv}". Nothing was asked or saved.`);
+if (neonProfile !== undefined && !/^[a-z0-9][a-z0-9-]{0,39}$/.test(neonProfile)) stop(2, "--neon-profile takes a short lowercase name (e.g. agentic-makers). Nothing was asked or saved.");
+if (neonProfile !== undefined && (vercelEnvs.length > 0 || fromEnvLocal)) {
+  stop(2, "--neon-profile keeps a Neon API key for the Neon CLI only: no --vercel, no --from-env-local. Nothing was asked or saved.");
+}
+if (fromEnvLocal && vercelEnvs.length === 0) stop(2, "--from-env-local sends the value already in .env.local to Vercel: add --vercel production,preview. Nothing was sent.");
 
 function envLocalIgnored() {
   const res = spawnSync("git", ["check-ignore", "-q", ".env.local"], { cwd: root });
@@ -50,7 +66,7 @@ function envLocalIgnored() {
   if (!existsSync(gi)) return false;
   return readFileSync(gi, "utf8").split(/\r?\n/).some((l) => /^\/?\.env(\*|\.local|\*\.local)?\s*$/.test(l.trim()) && l.trim() !== ".env");
 }
-if (!envLocalIgnored()) stop(2, "`.env.local` isn't git-ignored yet: add `.env*` and `!.env.example` to .gitignore first. Nothing was asked or saved.");
+if (neonProfile === undefined && !envLocalIgnored()) stop(2, "`.env.local` isn't git-ignored yet: add `.env*` and `!.env.example` to .gitignore first. Nothing was asked or saved.");
 
 // 2. The computer's own window, with the typing hidden. The value only ever lives in this process's memory.
 function askMac() {
@@ -89,24 +105,50 @@ function askLinux() {
   return spawnSync("kdialog", ["--title", title, "--password", prompt], { encoding: "utf8" });
 }
 
-const res = process.platform === "darwin" ? askMac() : process.platform === "win32" ? askWindows() : askLinux();
-if (res.error) stop(3, "No private window is available on this computer: use the editor way (am-first-steps/references/keys.md). Nothing was saved.");
-if (res.status !== 0) stop(1, "The window was closed without a key. Nothing was saved.");
+function askPerson() {
+  const res = process.platform === "darwin" ? askMac() : process.platform === "win32" ? askWindows() : askLinux();
+  if (res.error) stop(3, "No private window is available on this computer: use the editor way (am-first-steps/references/keys.md). Nothing was saved.");
+  if (res.status !== 0) stop(1, "The window was closed without a key. Nothing was saved.");
+  return res.stdout ?? "";
+}
 
-let value = (res.stdout ?? "").replace(/\r?\n$/, "").trim();
+// --from-env-local: the line the person already pasted into .env.local (the editor way), read here and never shown.
+function fromLocalFile() {
+  const line = (existsSync(envFile) ? readFileSync(envFile, "utf8").split(/\r?\n/) : []).find((l) => new RegExp(`^(export\\s+)?${name}\\s*=`).test(l));
+  const found = line ? line.slice(line.indexOf("=") + 1) : "";
+  if (!found.trim()) stop(1, `${name} isn't filled in .env.local yet: the person pastes it there first (the editor way). Nothing was sent.`);
+  return found;
+}
+
+let value = (fromEnvLocal ? fromLocalFile() : askPerson()).replace(/\r?\n$/, "").trim();
 if (/^(["']).*\1$/.test(value)) value = value.slice(1, -1);
 if (!value) stop(1, "Nothing was pasted. Nothing was saved.");
 if (/[\s"'\\`$]/.test(value)) stop(4, "That doesn't look like a key (it has spaces, quotes or line breaks). Nothing was saved: copy it again and retry.");
 if (startsWith && !value.startsWith(startsWith)) stop(4, `That doesn't start with ${startsWith}, so it may be something else. Nothing was saved: copy the key again and retry.`);
 
+// A Neon API key goes only to the Neon CLI's own credential store, as a named profile, through its stdin.
+if (neonProfile !== undefined) {
+  const n = spawnSync("npx", ["neon@latest", "profile", "create", neonProfile, "--api-key", "-"], {
+    cwd: root,
+    input: value,
+    encoding: "utf8",
+    shell: process.platform === "win32",
+  });
+  const said = `${n.stdout ?? ""}\n${n.stderr ?? ""}`.split(value).join("[hidden]");
+  if (n.error || n.status !== 0) stop(5, `The Neon CLI didn't take it, so nothing was saved. It said:\n${said.trim().split("\n").slice(-6).join("\n")}`);
+  console.log(JSON.stringify({ name, neonProfile, length: value.length }, null, 2));
+  stop(0, `Saved as the Neon CLI profile "${neonProfile}": use --profile ${neonProfile}. The value was never shown.`);
+}
+
 // 3. Save it locally: replace the line or add it, keep everything else, owner-only permissions.
-const envFile = path.join(root, ".env.local");
 const lines = existsSync(envFile) ? readFileSync(envFile, "utf8").split(/\r?\n/) : [];
 if (lines.at(-1) === "") lines.pop();
 const at = lines.findIndex((l) => new RegExp(`^(export\\s+)?${name}\\s*=`).test(l));
-if (at >= 0) lines[at] = `${name}=${value}`;
-else lines.push(`${name}=${value}`);
-writeFileSync(envFile, `${lines.join("\n")}\n`, { mode: 0o600 });
+if (!fromEnvLocal) {
+  if (at >= 0) lines[at] = `${name}=${value}`;
+  else lines.push(`${name}=${value}`);
+  writeFileSync(envFile, `${lines.join("\n")}\n`, { mode: 0o600 });
+}
 chmodSync(envFile, 0o600);
 
 // The name (never the value) goes in .env.example, so the next person knows it's needed.

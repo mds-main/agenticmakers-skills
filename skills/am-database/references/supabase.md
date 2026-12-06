@@ -20,8 +20,10 @@ The secret scan flags `sb_secret_` keys and `service_role` JWTs.
    `npx vercel integration add supabase --plan free -m region=<fra1|…>` (if Vercel needs their acceptance of
    Supabase's terms, it says so: ask, then open the page it gives). The integration adds the connection
    variables; list their names with `npx vercel env ls` and pull development values with
-   `npx vercel env pull .env.local`. If the integration isn't available in their account, they create the project
-   on https://supabase.com and paste values into Vercel and `.env.local` themselves (`am-first-steps/references/keys.md`).
+   `npx vercel env pull .env.local`. If the integration isn't available in their account, they sign up on
+   https://supabase.com; you sign the Supabase CLI in (`npx supabase login`: they approve the page), create the
+   projects and set the variables yourself, piping secret values into `npx vercel env add … --sensitive` and
+   `.env.local` without printing them (`am-first-steps/references/keys.md`).
 2. **Separate development**: a second Supabase project for development (free plan allows two active projects), or
    the Supabase CLI's local stack if Docker is available. Production data is never used locally.
 3. **Access from the server only**: use the Postgres connection string with `@neondatabase/serverless`-style

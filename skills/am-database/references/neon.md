@@ -23,13 +23,33 @@ Previews. The folder is linked to Vercel first (`am-first-steps/references/accou
 5. **Costs, said once** (`am-first-steps/references/accounts.md`): free to start; if a month's free compute hours
    run out, that database pauses until the next month, so before real people depend on it, Neon's paid plan (by
    use, no minimum, on the Vercel invoice) with their OK.
-6. The Neon console, when the person must see something there: `npx vercel integration open neon` opens it
+6. Everything else in Neon (Auth, trusted domains, branches, compute settings) is yours too, with the Neon CLI
+   below. The console is only for the person to look at something: `npx vercel integration open neon` opens it
    already signed in.
 
 **A database already connected everywhere** (one database for Development, Preview and Production, as older setups
 did): find it with `npx vercel integration list`, then `npx vercel integration resource disconnect <name> --yes`,
 `npx vercel integration resource connect <name> -e production --yes`, and step 3 for the test database. Say it in
 one line ("I'm giving your computer its own test database, so trying things never touches your real data").
+
+## The Neon CLI (for what Vercel's CLI can't reach)
+
+Auth settings, trusted domains, sign-in providers, branches and compute limits are Neon commands, not console
+clicks. Get access once per computer, then do all of it yourself:
+
+1. **Already connected?** `npx neon@latest me --profile agentic-makers` names the account: go to step 3.
+2. **Access, once.**
+   - Databases created through Vercel (the default here): Neon's own sign-in doesn't cover them, so the CLI needs
+     an API key. Open the console with `npx vercel integration open neon`, and say: "Click your initials at the top
+     right → **Account settings** → **API keys**, create a key named `agentic-makers`, then copy it." Then the
+     window: `node <am-first-steps>/scripts/add-key.mjs NEON_API_KEY --neon-profile agentic-makers --starts-with
+     napi_ --prompt "<one line in their language>"`. It goes to the Neon CLI's own store as that profile, never
+     into the project, the chat or Vercel.
+   - A Neon account of their own: `npx neon@latest login --profile agentic-makers` opens Neon's page; they click
+     **Authorize**.
+3. **Use it**: add `--profile agentic-makers` to every command. Find the project id with
+   `npx neon@latest projects list --profile agentic-makers -o json` (the Neon project is named like the Vercel
+   database: `<project>-db` for the live one, `<project>-dev` for the test one).
 
 ## Code pattern
 
@@ -55,8 +75,8 @@ export const sql = neon(url);
 
 - The test database (step 3) is for their computer and Previews; the real one only for the live app.
 - Neon keeps a restore window (point-in-time restore) whose length depends on the plan; before a risky change,
-  create a branch from production as a snapshot (the person does it in the Neon console, or you with the
-  `neon-postgres` skill and their OK).
+  you create a branch from production as a snapshot: `npx neon@latest branches create --name snapshot-<date>
+  --project-id <id> --profile agentic-makers` (the `neon-postgres` skill has the details).
 - Scale-to-zero: the first query after idle time can take a moment; that's normal, not an error.
 
 ## Cost efficiency and surge readiness
